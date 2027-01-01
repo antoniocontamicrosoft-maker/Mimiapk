@@ -1,6 +1,7 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.kapt'
 }
 
 // Assinatura de release: lê keystore.properties (fora do repositório).
@@ -19,8 +20,8 @@ android {
         applicationId 'com.antonio.mimiplayer'
         minSdk 26
         targetSdk 34
-        versionCode 33
-        versionName '3.3'
+        versionCode 34
+        versionName '3.4'
     }
 
     signingConfigs {
@@ -69,4 +70,8 @@ dependencies {
     implementation 'androidx.compose.material3:material3'
     implementation 'androidx.media3:media3-exoplayer:1.4.1'
     implementation 'androidx.media3:media3-session:1.4.1'
+    implementation 'androidx.room:room-runtime:2.6.1'
+    implementation 'androidx.room:room-ktx:2.6.1'
+    kapt 'androidx.room:room-compiler:2.6.1'
+    implementation 'androidx.datastore:datastore-preferences:1.1.1'
 }
