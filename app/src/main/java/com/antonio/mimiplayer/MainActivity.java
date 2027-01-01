@@ -142,6 +142,8 @@ public class MainActivity extends Activity {
     private final TextView[] tabButtons = new TextView[7];
     private String openArtist;
     private int sortMode;
+    private final java.util.Map<String, Bitmap> coverThumbCache = new java.util.HashMap<>();
+    private final java.util.Set<String> coverFetching = new java.util.HashSet<>();
     private TextView miniPlayBtn;
     private final List<String> recentKeys = new ArrayList<>();
     private final Map<String,Integer> playCounts = new HashMap<>();
@@ -1461,6 +1463,40 @@ public class MainActivity extends Activity {
                 if (current != null) loadAlbumArt(current);
                 refreshCurrentList();
             });
+        }).start();
+    }
+
+
+    /** Capa real na linha da biblioteca: arquivo > cache > busca online. */
+    private void loadRowCover(Song song, ImageView target) {
+        String key = coverKey(song);
+        Bitmap cached = coverThumbCache.get(key);
+        if (cached != null) { target.setImageBitmap(cached); return; }
+        if (!coverFetching.add(key)) return;
+        new Thread(() -> {
+            Bitmap bmp = null;
+            try {
+                android.media.MediaMetadataRetriever mmr =
+                        new android.media.MediaMetadataRetriever();
+                mmr.setDataSource(MainActivity.this, song.uri);
+                byte[] pic = mmr.getEmbeddedPicture();
+                if (pic != null) bmp = BitmapFactory.decodeByteArray(pic, 0, pic.length);
+                mmr.release();
+            } catch (Exception ignored) { }
+            if (bmp == null) bmp = loadCachedCover(song);
+            if (bmp == null && autoCoversEnabled()) {
+                bmp = fetchCoverOnline(song);
+                if (bmp != null) saveCachedCover(song, bmp);
+            }
+            coverFetching.remove(key);
+            if (bmp != null) {
+                Bitmap thumb = Bitmap.createScaledBitmap(bmp, 160, 160, true);
+                coverThumbCache.put(key, thumb);
+                runOnUiThread(() -> {
+                    if (key.equals(target.getTag())) target.setImageBitmap(thumb);
+                    if (adapter != null) adapter.notifyDataSetChanged();
+                });
+            }
         }).start();
     }
 
@@ -3394,7 +3430,16 @@ public class MainActivity extends Activity {
             if (PIXEL != null) tile.setTypeface(PIXEL);
             tile.setGravity(Gravity.CENTER);
             tile.setBackground(rounded(color, 4));
-            layout.addView(tile, new LinearLayout.LayoutParams(dp(46), dp(46)));
+            android.widget.FrameLayout tileFrame = new android.widget.FrameLayout(MainActivity.this);
+            tileFrame.addView(tile, new android.widget.FrameLayout.LayoutParams(dp(46), dp(46)));
+            if (row.type == Row.SONG && song != null && !song.isDemo()) {
+                ImageView coverImg = new ImageView(MainActivity.this);
+                coverImg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                coverImg.setTag(coverKey(song));
+                tileFrame.addView(coverImg, new android.widget.FrameLayout.LayoutParams(dp(46), dp(46)));
+                loadRowCover(song, coverImg);
+            }
+            layout.addView(tileFrame, new LinearLayout.LayoutParams(dp(46), dp(46)));
 
             LinearLayout texts = new LinearLayout(MainActivity.this);
             texts.setOrientation(LinearLayout.VERTICAL);
