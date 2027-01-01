@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Assinatura de release: lê keystore.properties (fora do repositório).
+// Sem ele, o build release sai sem assinatura e o debug funciona normal.
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) {
+    keystoreProps.load(new FileInputStream(keystoreFile))
+}
+
+android {
+    namespace 'com.antonio.mimiplayer'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.antonio.mimiplayer'
+        minSdk 26
+        targetSdk 34
+        versionCode 30
+        versionName '3.0'
+    }
+
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            release {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystoreFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
