@@ -98,7 +98,7 @@ private fun HomeScreen(pal: Palette, dark: Boolean, favorites: Int, playlists: I
                         Text(if (dark) "☀" else "☾", fontSize = 22.sp, color = pal.accent)
                     }
                 }
-                Text("The Listening Experience", color = pal.muted, fontSize = 14.sp)
+                Text("The Listening Experience ★", color = pal.muted, fontSize = 14.sp)
             }
             item {
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
@@ -107,6 +107,35 @@ private fun HomeScreen(pal: Palette, dark: Boolean, favorites: Int, playlists: I
                     Text("⌕", fontSize = 22.sp, color = pal.muted)
                     Spacer(Modifier.width(12.dp))
                     Text("Buscar na biblioteca", color = pal.muted, fontSize = 16.sp)
+                }
+            }
+            item {
+                val hour = java.util.Calendar.getInstance()
+                    .get(java.util.Calendar.HOUR_OF_DAY)
+                val phrase = when {
+                    favorites == 0 && recent == 0 ->
+                        "Oi, bê. Bota uma música pra gente estrear isso aqui ♪"
+                    hour < 6 -> "Madrugada, bê? Baixa o volume e fica comigo."
+                    hour < 12 -> "Bom dia. Café com leite, pão com ovo e uma música boa?"
+                    hour < 18 -> "Tarde boa pra revisitar um álbum inteiro, sem pular faixa."
+                    hour < 22 -> "Noite chegando. Que tal aquela que você sempre repete?"
+                    else -> "Quase hora de dormir. Uma última, eu deixo."
+                }
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                    .background(pal.accent.copy(alpha = 0.16f)).padding(18.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(44.dp).clip(CircleShape).background(pal.accent),
+                        contentAlignment = Alignment.Center) {
+                        Text("M", fontFamily = FontFamily.Serif,
+                            fontWeight = FontWeight.Bold, color = Color.White, fontSize = 22.sp)
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column {
+                        Text("bilhete da Mimi", fontSize = 11.sp, letterSpacing = 2.sp,
+                            color = pal.accent, fontWeight = FontWeight.Bold)
+                        Text(phrase, color = pal.text, fontSize = 16.sp,
+                            fontFamily = FontFamily.Serif)
+                    }
                 }
             }
             item { SectionCard(pal, "Recentes", "$recent faixas no histórico", pal.accent2) { onOpen(1) } }
