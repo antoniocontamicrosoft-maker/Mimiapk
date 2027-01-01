@@ -3148,6 +3148,20 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         sortParams.leftMargin = dp(8);
         libraryHeader.addView(sortBtn, sortParams);
+        TextView homeBtn = pill("início");
+        homeBtn.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent().setClassName(this,
+                        "com.antonio.mimiplayer.ComposeHomeActivity"));
+            } catch (Exception e) {
+                Toast.makeText(this, "Tela inicial nova só na build Gradle",
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
+        LinearLayout.LayoutParams homeParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        homeParams.leftMargin = dp(8);
+        libraryHeader.addView(homeBtn, homeParams);
         libraryPage.addView(libraryHeader);
 
         LinearLayout tabs = new LinearLayout(this);
