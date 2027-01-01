@@ -303,7 +303,7 @@ public class MainActivity extends Activity {
             return;
         }
         if (page == 1) {
-            showPage(0);
+            showPage(getIntent() != null ? getIntent().getIntExtra("page", 0) : 0);
             return;
         }
         super.onBackPressed();
